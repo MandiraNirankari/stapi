@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student API Client</title>
+</head>
+<body>
+
+<h2>Add Student</h2>
+<form id="studentForm">
+    Roll: <input type="number" id="roll"><br><br>
+    Name: <input type="text" id="name"><br><br>
+    Branch: <input type="text" id="branch"><br><br>
+    <button type="button" onclick="addStudent()">Add Student</button>
+</form>
+
+<hr>
+
+<h2>All Students</h2>
+<button onclick="fetchStudents()">Get All Students</button>
+
+<ul id="studentList"></ul>
+
+<script>
+    const API_URL = "http://localhost:8091/students";
+
+    function fetchStudents() {
+        fetch(API_URL)
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById("studentList");
+                list.innerHTML = "";
+
+                data.forEach(std => {
+                    const item = document.createElement("li");
+                    item.textContent = `Roll: ${std.roll}, Name: ${std.name}, Branch: ${std.branch}`;
+                    list.appendChild(item);
+                });
+            })
+            .catch(err => console.error("Error:", err));
+    }
+
+    function addStudent() {
+        const roll = document.getElementById("roll").value;
+        const name = document.getElementById("name").value;
+        const branch = document.getElementById("branch").value;
+
+        const student = { roll, name, branch };
+
+        fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(student)
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert("Student added!");
+            fetchStudents();
+        })
+        .catch(err => console.error("Error:", err));
+    }
+</script>
+
+</body>
+</html>
